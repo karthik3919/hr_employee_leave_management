@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Employee Leave Management Portal</title>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header & Role Switcher -->
+    <header>
+      <div class="logo-section">
+        <div class="logo-icon">🌿</div>
+        <div>
+          <h1>Antigravity Leaves</h1>
+        </div>
+      </div>
+      
+      <div class="role-switcher">
+        <button id="btn-role-employee" class="role-btn active" onclick="switchRole('employee')">
+          👤 Employee View
+        </button>
+        <button id="btn-role-hr" class="role-btn" onclick="switchRole('hr')">
+          💼 HR Admin View
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. EMPLOYEE VIEW SECTION -->
+    <main id="employee-view" class="view-section active">
+      <!-- Profile Header & Select Switcher -->
+      <div class="welcome-bar">
+        <div class="user-profile-display">
+          <div class="user-avatar" id="emp-avatar">A</div>
+          <div class="user-info">
+            <h2 id="emp-welcome-name">Loading...</h2>
+            <p id="emp-welcome-role">Software Engineer</p>
+          </div>
+        </div>
+        
+        <div class="profile-select-wrapper">
+          <label for="employee-profile-select">Simulate as:</label>
+          <select id="employee-profile-select" onchange="onEmployeeProfileChange(this.value)">
+            <!-- Options dynamically loaded from JS -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Employee Grid: Form & Balances/History -->
+      <div class="employee-grid">
+        
+        <!-- Left Column: Balances and Past Requests -->
+        <div class="employee-main-col">
+          <!-- Leave Balances -->
+          <div class="card">
+            <div class="card-title">
+              <span>Your Leave Balances</span>
+              <span class="card-title-icon">📊</span>
+            </div>
+            
+            <div class="balance-grid" id="balances-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Leave History -->
+          <div class="card">
+            <div class="card-title">
+              <span>My Leave Requests</span>
+              <span class="card-title-icon">📋</span>
+            </div>
+            
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Leave Type</th>
+                    <th>Dates</th>
+                    <th>Days</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Notes/Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-history-table">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Apply Leave Form -->
+        <aside class="employee-side-col">
+          <div class="card">
+            <div class="card-title">
+              <span>Apply for Leave</span>
+              <span class="card-title-icon">✍️</span>
+            </div>
+            
+            <form id="leave-apply-form" onsubmit="handleLeaveSubmit(event)">
+              <div class="form-group">
+                <label for="leave-type">Leave Type</label>
+                <select id="leave-type" class="form-input" required onchange="validateLeaveForm()">
+                  <option value="Annual">Annual Leave</option>
+                  <option value="Sick">Sick Leave</option>
+                  <option value="Casual">Casual Leave</option>
+                  <option value="Unpaid">Unpaid Leave</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="leave-start-date">Start Date</label>
+                  <input type="date" id="leave-start-date" required onchange="onDatesChanged()">
+                </div>
+                
+                <div class="form-group">
+                  <label for="leave-end-date">End Date</label>
+                  <input type="date" id="leave-end-date" required onchange="onDatesChanged()">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="leave-reason">Reason for Leave</label>
+                <textarea id="leave-reason" placeholder="Please provide brief context for your request..." required></textarea>
+              </div>
+
+              <!-- Information Banner -->
+              <div class="form-info-banner" id="form-calc-banner">
+                ℹ️ Select dates to calculate total days requested.
+              </div>
+
+              <button type="submit" class="btn" id="btn-submit-request">
+                🚀 Submit Request
+              </button>
+            </form>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- 2. HR ADMIN VIEW SECTION -->
+    <main id="hr-view" class="view-section">
+      <!-- HR Dashboard Stat Analytics Cards -->
+      <div class="analytics-row">
+        <div class="stat-card">
+          <div class="stat-icon total">📂</div>
+          <div class="stat-info">
+            <p>Total Requests</p>
+            <div class="stat-number" id="hr-stat-total">0</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon pending">⏳</div>
+          <div class="stat-info">
+            <p>Pending Review</p>
+            <div class="stat-number" id="hr-stat-pending">0</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon approved">✅</div>
+          <div class="stat-info">
+            <p>Approved Requests</p>
+            <div class="stat-number" id="hr-stat-approved">0</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon rejected">❌</div>
+          <div class="stat-info">
+            <p>Rejected Requests</p>
+            <div class="stat-number" id="hr-stat-rejected">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Management Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Leave Management Dashboard</span>
+          <span class="card-title-icon">⚙️</span>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filters-panel">
+          <!-- Text Search -->
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="hr-filter-search" class="search-input" placeholder="Search employee or reason..." oninput="applyFilters()">
+          </div>
+
+          <!-- Filter by Employee -->
+          <select id="hr-filter-employee" onchange="applyFilters()">
+            <option value="all">All Employees</option>
+            <!-- Dynamically populated -->
+          </select>
+
+          <!-- Filter by Type -->
+          <select id="hr-filter-type" onchange="applyFilters()">
+            <option value="all">All Leave Types</option>
+            <option value="Annual">Annual Leave</option>
+            <option value="Sick">Sick Leave</option>
+            <option value="Casual">Casual Leave</option>
+            <option value="Unpaid">Unpaid Leave</option>
+          </select>
+
+          <!-- Filter by Status -->
+          <select id="hr-filter-status" onchange="applyFilters()">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <!-- HR Requests Table -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Leave Type</th>
+                <th>Dates</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hr-requests-table">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Overlay for Approval/Rejection Comments -->
+    <div class="modal-overlay" id="comment-modal">
+      <div class="modal-content">
+        <div class="modal-header" id="modal-title">Review Leave Request</div>
+        
+        <input type="hidden" id="modal-request-id">
+        <input type="hidden" id="modal-action-type"> <!-- 'approve' or 'reject' -->
+        
+        <div class="form-group">
+          <label for="modal-comment-text" id="modal-comment-label">HR Manager Remarks / Feedbacks</label>
+          <textarea id="modal-comment-text" placeholder="Add optional remarks (e.g. coverage arranged, documentation required)..."></textarea>
+        </div>
+        
+        <div class="modal-buttons">
+          <button class="btn btn-secondary" onclick="closeCommentModal()">Cancel</button>
+          <button class="btn" id="modal-submit-btn" onclick="submitReviewAction()">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Footer -->
+    <footer>
+      <div>🌿 Antigravity HR Leave Management Portal. Built with HTML, CSS, and JS.</div>
+      <button class="reset-data-btn" onclick="resetState()">
+        <span>🔄</span> Reset Demo Data
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>

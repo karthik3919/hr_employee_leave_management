@@ -1,0 +1,21 @@
+{
+  "name": "hr-leave-management",
+  "version": "1.0.0",
+  "description": "A premium HR Employee Leave Management dashboard portal",
+  "main": "index.html",
+  "scripts": {
+    "start": "lite-server",
+    "dev": "lite-server"
+  },
+  "keywords": [
+    "hr",
+    "leave-management",
+    "employee",
+    "dashboard"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "devDependencies": {
+    "lite-server": "^2.6.1"
+  }
+}
